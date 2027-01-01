@@ -291,26 +291,7 @@ class PresetAssignment:
 
     def validate(self, where: str) -> None:
         """Raise if this assignment cannot produce a value."""
-        if self.source_mode not in SOURCE_MODES:
-            raise AnalogDisplaysConfigError(
-                f"{where}: unknown source mode {self.source_mode!r}"
-            )
-        if self.source_mode == SOURCE_MODE_ENTITY:
-            if not self.source_entity_id:
-                raise AnalogDisplaysConfigError(f"{where}: a source entity is required")
-        else:
-            if not self.statistic_entity_id:
-                raise AnalogDisplaysConfigError(
-                    f"{where}: a statistic entity is required"
-                )
-            if self.statistic_type not in STATISTIC_TYPES:
-                raise AnalogDisplaysConfigError(
-                    f"{where}: unknown statistic type {self.statistic_type!r}"
-                )
-            if self.statistic_period not in STATISTIC_PERIODS:
-                raise AnalogDisplaysConfigError(
-                    f"{where}: unknown statistic period {self.statistic_period!r}"
-                )
+        self._validate_source(where)
         # An empty range has no mapping onto the needle; reject it at config
         # time rather than dividing by zero at write time.
         if self.min_value == self.max_value:
@@ -328,6 +309,27 @@ class PresetAssignment:
         for index, stop in enumerate(self.stops):
             stop.validate(f"{where} zone {index}")
         _check_colour(self.colour, where)
+
+    def _validate_source(self, where: str) -> None:
+        """Raise if the source of the value is incomplete."""
+        if self.source_mode not in SOURCE_MODES:
+            raise AnalogDisplaysConfigError(
+                f"{where}: unknown source mode {self.source_mode!r}"
+            )
+        if self.source_mode == SOURCE_MODE_ENTITY:
+            if not self.source_entity_id:
+                raise AnalogDisplaysConfigError(f"{where}: a source entity is required")
+            return
+        if not self.statistic_entity_id:
+            raise AnalogDisplaysConfigError(f"{where}: a statistic entity is required")
+        if self.statistic_type not in STATISTIC_TYPES:
+            raise AnalogDisplaysConfigError(
+                f"{where}: unknown statistic type {self.statistic_type!r}"
+            )
+        if self.statistic_period not in STATISTIC_PERIODS:
+            raise AnalogDisplaysConfigError(
+                f"{where}: unknown statistic period {self.statistic_period!r}"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -587,7 +589,10 @@ class Device:
             raise AnalogDisplaysConfigError(
                 "device: statistics interval must be positive"
             )
+        self._validate_parts()
 
+    def _validate_parts(self) -> None:
+        """Raise if a display, preset or button of this device is unusable."""
         outputs = [display.output_entity_id for display in self.displays]
         if len(set(outputs)) != len(outputs):
             raise AnalogDisplaysConfigError(
