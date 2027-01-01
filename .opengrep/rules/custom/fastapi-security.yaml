@@ -1,0 +1,67 @@
+rules:
+  - id: fastapi-input-to-dangerous-sink
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: A FastAPI route parameter reaches '$SINK' without validation (command, SQL, path, SSRF, eval).
+    metadata: { category: security, cwe: ["CWE-78", "CWE-89", "CWE-22", "CWE-918", "CWE-95"] }
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              @$APP.$METHOD(...)
+              def $F(..., $P, ...):
+                  ...
+          - metavariable-regex: { metavariable: $METHOD, regex: '^(get|post|put|patch|delete|websocket)$' }
+          - pattern: $P
+      - patterns:
+          - pattern-inside: |
+              @$APP.$METHOD(...)
+              async def $F(..., $P, ...):
+                  ...
+          - metavariable-regex: { metavariable: $METHOD, regex: '^(get|post|put|patch|delete|websocket)$' }
+          - pattern: $P
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($SINK, ...)
+              - pattern: pathlib.Path($SINK)
+              - pattern: subprocess.$RUN($SINK, ...)
+              - pattern: os.system($SINK)
+              - pattern: requests.$VERB($SINK, ...)
+              - pattern: httpx.$VERB($SINK, ...)
+              # SQL: only a query that is built from parts (f-string, +, %, .format, or text() around one).
+              # A bare value, a parameterised query ("... :id", {...}) and an ORM statement do not match, and
+              # neither does an execute() of another object (a pipeline, a task queue).
+              - patterns:
+                  - pattern: $CONN.execute($SINK, ...)
+                  - metavariable-pattern:
+                      metavariable: $SINK
+                      pattern-either:
+                        - pattern: f"..."
+                        - pattern: $A + $B
+                        - pattern: $A % $B
+                        - pattern: $A.format(...)
+                        - pattern: text(f"...")
+                        - pattern: text($A + $B)
+                        - pattern: text($A % $B)
+                        - pattern: text($A.format(...))
+              # The same, when the query is built in an assignment before the call.
+              - patterns:
+                  - pattern-inside: |
+                      $Q = $BUILT
+                      ...
+                      $CONN.execute($Q, ...)
+                  - metavariable-pattern:
+                      metavariable: $BUILT
+                      pattern-either:
+                        - pattern: f"..."
+                        - pattern: $A + $B
+                        - pattern: $A % $B
+                        - pattern: $A.format(...)
+                        - pattern: text(f"...")
+                        - pattern: text($A + $B)
+                        - pattern: text($A % $B)
+                        - pattern: text($A.format(...))
+                  - pattern: $CONN.execute($Q, ...)
+                  - focus-metavariable: $Q
+              - pattern: eval($SINK)

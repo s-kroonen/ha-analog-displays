@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh release:*)",
+      "Bash(glab mr merge:*)",
+      "Bash(glab mr approve:*)",
+      "Bash(glab release:*)",
+      "mcp__*__merge_pull_request",
+      "mcp__*__push_files",
+      "mcp__*__create_or_update_file",
+      "mcp__*__delete_file",
+      "mcp__*__create_branch",
+      "mcp__*__pull_request_review_write",
+      "mcp__*__enable_pr_auto_merge",
+      "mcp__*__label_write",
+      "mcp__*__create_repository_ruleset",
+      "mcp__*__delete_repository",
+      "mcp__*__actions_run_trigger",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*service-account*.json)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)"
+    ],
+    "ask": [
+      "mcp__*__issue_write",
+      "mcp__*__update_pull_request",
+      "WebFetch",
+      "Bash(curl:*)",
+      "Bash(wget:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c '[ \"${CLAUDE_CODE_REMOTE:-}\" = true ] && \"$CLAUDE_PROJECT_DIR/scripts/setup\" || true'"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrail-watch.sh\" record"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrail-watch.sh\" record"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-paths.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/git-policy.sh\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrail-watch.sh\" check"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-checks.sh\"",
+            "timeout": 600
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrail-watch.sh\" stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": false,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyWrite": [
+        "./.claude",
+        "./AGENTS.md",
+        "./CLAUDE.md",
+        "./scripts",
+        "./check.config",
+        "./project.config",
+        "./.guardrails",
+        "./CODEOWNERS",
+        "./lefthook.yml",
+        "./.github",
+        "./.gitlab",
+        "./.gitlab-ci.yml",
+        "./.opengrep",
+        "./.gitleaks.toml",
+        "./.trivyignore.yaml",
+        "./osv-scanner.toml",
+        "./.semgrepignore",
+        "./.markdownlint-cli2.jsonc",
+        "./.vale.ini",
+        "./.vale",
+        "./.mcp.json",
+        "./tests/security-canary",
+        "./tests/quality-canary",
+        "./tests/hooks",
+        "./docs/security-exceptions.md",
+        "./.specify/templates",
+        "./.specify/presets",
+        "./.specify/extensions",
+        "./.specify/scripts",
+        "./.git/dev-standard",
+        "./.copier-answers.yml",
+        "~/.claude"
+      ],
+      "denyRead": [
+        "./.env",
+        "./.env.local",
+        "./.env.production",
+        "~/.ssh",
+        "~/.aws",
+        "~/.config/gh",
+        "~/.docker/config.json"
+      ]
+    }
+  },
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": []
+}
