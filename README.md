@@ -45,7 +45,7 @@ recompiling or reflashing anything.
   state or change over the last hour, today, or the last 24 hours, 7 or 30 days.
 - **Colours indicator LEDs** by the active preset, or by value along a
   gradient.
-- **Generates ESPHome YAML for you**, if you want it. Entirely optional.
+- **Generates ESPHome YAML** on request. Entirely optional.
 
 ## Installation
 
@@ -58,33 +58,33 @@ recompiling or reflashing anything.
 
 ### Manual
 
-Copy `custom_components/analog_displays` into your `config/custom_components/`
+Copy `custom_components/analog_displays` into the `config/custom_components/`
 directory and restart Home Assistant.
 
 ## Setting up
 
 Everything is configured in the UI. There is no `configuration.yaml` schema.
 
-After naming your device you get a choice, and **both paths are fully
-supported**:
+After the device is named, the wizard offers a choice, and **both paths are
+fully supported**:
 
-### "I already have my hardware set up"
+### Existing hardware
 
-Skips straight to binding. Pick the `number` entity that moves each display,
-optionally a `light` entity for its LED, then define your presets. Use this if
-you wrote your own ESPHome YAML, or if your displays are driven by something
-that is not ESPHome at all.
+`I already have my hardware set up` skips straight to binding. Pick the `number` entity that moves each display,
+optionally a `light` entity for its LED, then define the presets. This path
+fits hand-written ESPHome YAML, and displays driven by something that is not
+ESPHome at all.
 
-### "Generate ESPHome YAML for me"
+### Generated ESPHome YAML
 
-A wizard asks for your board, the GPIO behind each meter, the LED wiring and
-the button pins, and hands you a complete ESPHome configuration to flash
-yourself. It only offers pins that are safe on your board — never the flash
+`Generate ESPHome YAML for me` starts a wizard. It asks for the board, the GPIO behind each meter, the LED wiring and
+the button pins, and returns a complete ESPHome configuration, ready to flash
+by hand. It only offers pins that are safe on that board — never the flash
 pins, never the strapping pins, never an input-only pin for an output.
 
 **The integration never compiles or flashes anything.** Copy the YAML into
-ESPHome and flash it with the CLI or the web installer. You will need these in
-your ESPHome secrets:
+ESPHome and flash it with the CLI or the web installer. The configuration
+expects these ESPHome secrets:
 
 ```yaml
 analog_displays_api_key: "..."       # esphome wizard generates one
@@ -110,7 +110,7 @@ Four meters on one ESP32, two presets.
 | Battery | `sensor.battery_level` | 0 % | 100 % |
 | House | `sensor.house_power` | 0 W | 6000 W |
 
-Grid power goes negative when you export. Because normalization clamps to
+Grid power goes negative during export. Because normalization clamps to
 0.0–1.0, −3000 W parks the needle at zero, 0 W sits it dead centre, and
 +3000 W pins it at full scale — no special handling needed.
 
@@ -121,7 +121,7 @@ them with the `select` entity, a button, or `analog_displays.next_preset`.
 ### How a value reaches the needle
 
 Two mappings happen on every write, and neither needs configuring beyond the
-range you already gave the preset:
+range already set on the preset:
 
 1. **Source into the display's unit.** A sensor in watts against a range in kW
    is converted; an incompatible unit holds the needle rather than showing a
@@ -187,8 +187,8 @@ Each config entry appears as one device.
 
 Services: `set_preset` (by label or index), `next_preset`, `previous_preset`,
 `refresh`, and `export_yaml` (a response service, so it works from Developer
-Tools). Buttons also appear as **device triggers**, so you can pick
-"Button 1 was pressed" out of the automation UI without knowing any event name.
+Tools). Buttons also appear as **device triggers**: the automation UI lists
+"Button 1 was pressed", with no event name to look up.
 
 ## Wiring
 
@@ -202,13 +202,13 @@ The prototype this was designed against:
 
 ### Sizing the series resistor
 
-```
+```text
 Rs = (V_supply / I_fullscale) − R_coil
 ```
 
 For the reference hardware: `3.3 V / 0.010 A − 27 Ω = 303 Ω`, so the nearest
 standard value up is **330 Ω**. That gives
-`3.3 V / (330 + 27) Ω = 9.24 mA` at 100 % duty — just under full scale, leaving
+`3.3 V / (330 + 27) Ω = 9.24 mA` at 100 % duty — slightly under full scale, leaving
 headroom so tolerance drift never drives the needle past its stop. Because full
 duty equals full scale, the firmware needs no per-meter calibration and passes
 0.0–1.0 straight through.
@@ -230,7 +230,7 @@ without a rewrite:
    channels, removing per-device compilation entirely. The entity boundary
    already makes this a drop-in alternative to the wizard.
 2. **An LCD / text display backend** — this is why values carry the raw reading
-   and its unit alongside the normalized float, not just a number.
+   and its unit alongside the normalized float, not only a number.
 3. **More board profiles** — ESP32-S3, C3, ESP8266.
 4. **Response curves per preset** (log, sqrt, custom points) for sources with a
    wide dynamic range.
