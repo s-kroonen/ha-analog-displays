@@ -22,7 +22,8 @@
     "spikes/**",
     "specs/**",
     "docs/handover/**",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "spec.md"
   ],
   "gitignore": true
 }

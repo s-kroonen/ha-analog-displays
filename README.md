@@ -202,7 +202,7 @@ The prototype this was designed against:
 
 ### Sizing the series resistor
 
-```
+```text
 Rs = (V_supply / I_fullscale) − R_coil
 ```
 
