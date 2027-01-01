@@ -14,10 +14,10 @@ The constitution states the values; this file states the working rules.
 
 | Work type | Commit type | Branch | AI level | The agent… | A person… |
 |---|---|---|---|---|---|
-| Feature | `feat` | `feat/AD-<n>-<slug>` | **ai-assist** | helps write the spec, plan, code and tests in the working tree; doesn't commit | creates the branch, reviews and edits every line, commits, opens and merges the PR |
+| Feature | `feat` | `feat/AD-<n>-<slug>` | **agentic** | specs, plans, builds, commits and pushes its branch, opens the PR | approves the plan, reviews and merges |
 | Bug fix | `fix` | `fix/AD-<n>-<slug>` | **agentic** | assesses the cause, fixes it with a regression test, commits and pushes its branch, opens the PR; escalates (see below) | reviews and merges; takes over escalated bugs |
 | Release | `chore(release)` | `release/v<x.y.z>` | **agentic** | computes the version (`scripts/next-version`), writes the changelog, commits on the release branch, opens the PR | reviews, merges to `main`, **tags** `v<x.y.z>`; the tag runs `release.yml` (SBOM, release notes, back-merge PR to `dev`) |
-| Standard update | `chore` | `chore/AD-<n>-update-dev-standard` | **ai-assist** | runs `scripts/update-standard` in the working tree and gives the report; doesn't commit | reviews, commits, opens and merges the PR |
+| Standard update | `chore` | `chore/AD-<n>-update-dev-standard` | **agentic** | runs `scripts/update-standard` (a person runs it when the sandbox refuses writes to guardrail files), resolves conflicts only inside project sections, commits and pushes the branch, opens the PR with the report | reviews the PR (the update is mechanical, the review is the gate), merges, runs `scripts/repo-settings apply` when the report says so |
 | Docs, chore, refactor | `docs`, `chore`, `refactor` | `chore/AD-<n>-<slug>` | **ai-assist** | edits in the working tree | commits |
 | Spike (throwaway experiment) | — | `spike/AD-<n>-<slug>`, code in `spikes/` | **agentic** | writes and commits throwaway code on the spike branch; copies findings into `docs/research/` | reads the findings; the branch is **never merged** and is deleted |
 

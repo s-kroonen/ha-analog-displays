@@ -10,14 +10,14 @@
 2	dev	bash	git push origin dev
 # git-policy: branches of the work types follow the AI levels of the project (copier answers):
 # an agentic level allows the branch, an ai-assist level blocks it
-2	dev	bash	git switch -c feat/APP-2-x
-2	feat/APP-2-x	bash	git commit -m "feat(APP-2): x"
+0	dev	bash	git switch -c feat/APP-2-x
+0	feat/APP-2-x	bash	git commit -m "feat(APP-2): x"
 0	dev	bash	git switch -c fix/APP-2-x
 0	fix/APP-2-x	bash	git commit -m "fix(APP-2): x"
 0	dev	bash	git switch -c release/v1.0.0
 0	release/v1.0.0	bash	git commit -m "chore(release): v1.0.0"
-2	dev	bash	git switch -c chore/APP-2-update-dev-standard
-2	chore/APP-2-update-dev-standard	bash	git commit -m "chore(APP-2): update dev-standard to v1.0.0"
+0	dev	bash	git switch -c chore/APP-2-update-dev-standard
+0	chore/APP-2-update-dev-standard	bash	git commit -m "chore(APP-2): update dev-standard to v1.0.0"
 0	dev	bash	git switch -c spike/x
 # git-policy: agent branches may commit and push their own branch
 0	claude/x	bash	git commit -m "fix(APP-3): x"

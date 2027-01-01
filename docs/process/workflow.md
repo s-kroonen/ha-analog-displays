@@ -24,12 +24,12 @@ it, neither branch takes a direct push.
 Research notes are dated, verified against the registries and re-checked
 (`docs/research/README.md`); `scripts/check research` enforces it.
 
-## Feature (ai-assist)
+## Feature (agentic)
 
-1. Item in `TODO.md` with acceptance criteria; branch `feat/AD-<n>-<slug>` (the owner creates it).
+1. Item in `TODO.md` with acceptance criteria; branch `feat/AD-<n>-<slug>`.
 2. `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze`. Review the spec (Proof, Security & Data) and the plan (Constitution and Guardrails gates) before code.
 3. `/speckit-implement`, then `/speckit-converge` until converged. The Stop hook runs the checks.
-4. A person reviews every change, edits, runs `scripts/check all`, commits `feat(AD-<n>): …` and opens the PR.
+4. The agent commits, pushes and opens the PR; a person reviews and merges.
 
 ## Bug (agentic)
 

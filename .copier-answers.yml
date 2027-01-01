@@ -4,7 +4,7 @@ _src_path: gh:s-kroonen/dev-standard
 bug_level: agentic
 description: Home Assistant integration that drives analog moving-coil meters from
     any sensor data, via ESPHome or any number entity.
-feature_level: ai-assist
+feature_level: agentic
 github_agent: false
 issue_key: AD
 network_api: false
@@ -17,5 +17,5 @@ safety_critical: false
 speckit_version: 1.4.4
 stack: python
 tracker: todo
-update_level: ai-assist
+update_level: agentic
 use_speckit: true
