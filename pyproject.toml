@@ -24,8 +24,8 @@ line-length = 88
 target-version = "py313"
 # Ruff formats Python blocks inside Markdown; spec.md and the docs are prose
 # and must not be rewritten by the formatter.
-# The canary folders of the standard hold planted problems on purpose.
-extend-exclude = ["*.md", "tests/quality-canary", "tests/security-canary"]
+# The canary folders of the standard hold planted problems on purpose; .specify is vendored Spec Kit.
+extend-exclude = ["*.md", "tests/quality-canary", "tests/security-canary", ".specify"]
 
 [tool.ruff.lint]
 select = [
