@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Home Assistant custom integration driving analog displays from any sensor data"
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.13"
+requires-python = ">=3.13.2"
 
 # The development tools, locked in uv.lock. pytest-homeassistant-custom-component pins the matching
 # Home Assistant release (and pytest, pytest-cov, syrupy); homeassistant is never listed here.
